@@ -1,8 +1,8 @@
 """Add file tree areas, file trees
 
-Revision ID: 8038f0dbc67a
+Revision ID: 499ae0e67af5
 Revises: e4df782aa913
-Create Date: 2026-11-26 07:01:14.453887+00:00
+Create Date: 2026-12-01 00:13:52.624031+00:00
 
 """
 from typing import Sequence, Union
@@ -16,7 +16,7 @@ import lockss.projectoscope.sqlmodel.secret_string
 
 
 # revision identifiers, used by Alembic.
-revision: str = '8038f0dbc67a'
+revision: str = '499ae0e67af5'
 down_revision: Union[str, Sequence[str], None] = 'e4df782aa913'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -28,20 +28,21 @@ def upgrade() -> None:
     op.create_table('file_tree_areas',
     sa.Column('active', sa.Boolean(), nullable=False),
     sa.Column('id', sa.Uuid(), nullable=False),
-    sa.Column('path', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-    sa.PrimaryKeyConstraint('id')
+    sa.Column('path', lockss.projectoscope.sqlmodel.path.PathTypeDecorator(), nullable=False),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_file_tree_areas'))
     )
     with op.batch_alter_table('file_tree_areas', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_file_tree_areas_id'), ['id'], unique=False)
         batch_op.create_index(batch_op.f('ix_file_tree_areas_path'), ['path'], unique=True)
 
     op.create_table('file_trees',
+    sa.Column('active', sa.Boolean(), nullable=False),
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('name', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
-    sa.Column('active', sa.Boolean(), nullable=False),
-    sa.Column('file_tree_area_id', sa.Uuid(), nullable=True),
-    sa.ForeignKeyConstraint(['file_tree_area_id'], ['file_tree_areas.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.Column('file_tree_area_id', sa.Uuid(), nullable=False),
+    sa.ForeignKeyConstraint(['file_tree_area_id'], ['file_tree_areas.id'], name=op.f('fk_file_trees_file_tree_area_id_file_tree_areas')),
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_file_trees')),
+    sa.UniqueConstraint('file_tree_area_id', 'name', name=op.f('uq_file_trees_file_tree_area_id'))
     )
     with op.batch_alter_table('file_trees', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_file_trees_id'), ['id'], unique=False)

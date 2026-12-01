@@ -56,8 +56,7 @@ class FileTreeAreaView(FileTreeManagerView):
     ]
 
     exclude_fields_from_create = ['file_trees']
-    exclude_fields_from_detail = ['file_trees']
-    _non_editable_fields = ['path']
+    _non_editable_fields = ['path', 'file_trees']
     exclude_fields_from_list = ['id', 'file_trees']
 
     fields_default_sort = ['path']
@@ -67,9 +66,9 @@ class FileTreeAreaView(FileTreeManagerView):
         super().__init__(file_tree_manager_settings, FileTreeArea)
 
     async def before_create(self, request: Request, data: dict[str, Any], obj: Any) -> None:
-        # Both data['path'] and obj.path seem to be str, not Path
-        ftap: Path = path(data['path'])
-        if not any(ftap.is_relative_to(prefix) for prefix in self.file_tree_manager_settings.file_tree_area_prefixes):
+        # Both data['path'] and obj.path seem to be str, not Path, despite PathType
+        print(f'{"#"*500} {data=} {obj=} {type(data["path"])=} {type(obj.path)=}') ### FIXME
+        if not self.is_valid_descendant(path(data['path'])):
             raise FormValidationError({'path': 'Invalid file tree area path'})
 
     async def create(self, request: Request, data: dict[str, Any]) -> Any:

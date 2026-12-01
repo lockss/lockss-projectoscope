@@ -28,6 +28,8 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
+from pathlib import Path
+
 from sqlmodel import SQLModel
 
 from ...config import FileTreeManagerSettings
@@ -42,3 +44,6 @@ class FileTreeManagerView(View):
                  model: type[SQLModel]) -> None:
         super().__init__(model)
         self.file_tree_manager_settings = file_tree_manager_settings
+
+    def is_valid_descendant(self, path: Path) -> bool:
+        return any(path.is_relative_to(prefix) for prefix in self.file_tree_manager_settings.file_tree_area_prefixes)

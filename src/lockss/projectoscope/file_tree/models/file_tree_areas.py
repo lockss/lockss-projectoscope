@@ -37,6 +37,7 @@ from sqlmodel import Field, Relationship, SQLModel
 from starlette.requests import Request
 
 from ...pydantic.errors import make_field_error
+from ...sqlmodel.path import PathType
 
 if TYPE_CHECKING:
     from .file_trees import FileTree
@@ -50,7 +51,7 @@ class FileTreeArea(FileTreeAreaEdit, table=True):
     __tablename__ = 'file_tree_areas'
 
     id: UUID | None = Field(default_factory=uuid4, primary_key=True, index=True, title='UUID')
-    path: Path = Field(index=True, unique=True, title='Path', description='Absolute directory path')
+    path: PathType = Field(index=True, unique=True, title='Path', description='Absolute directory path')
 
     file_trees: list['FileTree'] = Relationship(back_populates='file_tree_area')
 

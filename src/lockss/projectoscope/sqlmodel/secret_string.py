@@ -43,7 +43,7 @@ from sqlmodel import Field
 from . import add_sqlalchemy_type
 
 
-class SecretStrType(TypeDecorator):
+class SecretStrTypeDecorator(TypeDecorator):
     impl = String
     cache_ok = True
 
@@ -70,6 +70,7 @@ def SecretStringConstraints(*,
     return Annotated[StringConstraints(min_length=min_length,
                                        max_length=max_length,
                                        pattern=pattern),
-                     Field(sa_type=SecretStrType(length=max_length))]
+                     Field(sa_type=SecretStrTypeDecorator(length=max_length))]
 
-add_sqlalchemy_type(SecretStr, SecretStrType)
+
+add_sqlalchemy_type(SecretStr, SecretStrTypeDecorator)

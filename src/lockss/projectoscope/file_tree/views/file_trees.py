@@ -28,12 +28,56 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-from ...starlette_admin.view import View
-from ..models.file_trees import FileTree
+from typing import Any
+
+from sqlalchemy.exc import IntegrityError as SQLAIntegrityError
+from starlette.requests import Request
+from starlette_admin import BooleanField, HasOne, StringField, UUIDField, flash
+from starlette_admin.exceptions import FormValidationError
+
+from ...hq.models.users import user_
+from ...starlette_admin.view import View, IntegrityError
+from ..models.file_trees import FileTree, FileTreeEdit
 
 
 class FileTreeView(View):
+    _edit_validation_model = FileTreeEdit
     icon = 'fa-solid fa-folder-open'
+
+    fields = [
+        UUIDField('id', version=4, label=FileTree.model_fields['id'].title),
+        HasOne('file_tree_area', key='file-tree-area'),
+        StringField('name', label=FileTree.model_fields['name'].title),
+        BooleanField('active', label=FileTree.model_fields['active'].title),
+    ]
+
+    _non_editable_fields = ['file_tree_area', 'name']
+    exclude_fields_from_list = ['id']
+
+    fields_default_sort = ['file_tree_area', 'name']
+    searchable_fields = ['id', 'file_tree_area', 'name']
 
     def __init__(self) -> None:
         super().__init__(FileTree)
+
+    async def before_create(self, request: Request, data: dict[str, Any], obj: Any) -> None:
+        # data['file_tree_area'] and obj.file_tree_area_id are initialized
+        await super().before_create(request, data, obj)
+        if not data['file_tree_area'].active:
+            raise  FormValidationError({'file_tree_area': 'File tree area is not active'})
+
+    async def create(self, request: Request, data: dict[str, Any]) -> Any:
+        try:
+            return await super().create(request, data)
+        except IntegrityError as ie:
+            match [*ie.fields]:
+                case ['name']:
+                    raise FormValidationError({'name': 'Name already in use in this file tree area'})
+                case _:
+                    raise # Unexpected
+        except SQLAIntegrityError as sqlaie:
+            flash(request, f'An unexpected integrity error has occurred. {sqlaie}', 'error')
+            raise FormValidationError({'id': 'An unexpected integrity error has occurred'})
+
+    def is_accessible(self, request: Request) -> bool:
+        return (u := user_(request)).active and u.admin

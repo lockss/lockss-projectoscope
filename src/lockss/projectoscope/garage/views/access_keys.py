@@ -63,7 +63,7 @@ class AccessKeyView(GarageManagerView):
     ]
 
     exclude_fields_from_create = ['access_key_identifier', 'name', 'created', 'expired']
-    exclude_fields_from_edit = ['user'] # Couldn't make the select2 box disabled
+    exclude_fields_from_edit = ['user']
     _non_editable_fields = ['access_key_identifier', 'name', 'created', 'expired']
     exclude_fields_from_list = ['id', 'created']
 
