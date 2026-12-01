@@ -30,7 +30,7 @@
 
 from collections.abc import Sequence
 from dataclasses import replace
-from typing import Generic, TypeVar, Any
+from typing import ClassVar, Generic, TypeVar, Any
 
 from sqlalchemy.exc import IntegrityError as SQLAIntegrityError
 from sqlmodel import SQLModel
@@ -66,11 +66,20 @@ class IntegrityError(SQLAIntegrityError):
                          hide_parameters=sqlaie.hide_parameters,
                          connection_invalidated=sqlaie.connection_invalidated,
                          code=sqlaie.code,
-                         ismulti=None)
+                         ismulti=None) # FIXME?
         self.fields = fields
 
 
 class ViewHelper(Generic[ModelViewT, ModelViewParentT]):
+    DEFAULT_CAN_CREATE: ClassVar[bool] = True
+    DEFAULT_CAN_DELETE: ClassVar[bool] = False
+    DEFAULT_CAN_EDIT: ClassVar[bool] = True
+    DEFAULT_CAN_EXPORT: ClassVar[bool] = True
+    DEFAULT_CAN_IMPORT: ClassVar[bool] = False
+    DEFAULT_CAN_VIEW_DETAIL: ClassVar[bool] = True
+    DEFAULT_EDIT_VALIDATION_MODEL: ClassVar[type[SQLModel] | None] = None
+    DEFAULT_NON_EDITABLE_FIELDS: ClassVar[Sequence[str]] = []
+
     owner: ModelViewT
     super_owner: ModelViewParentT
 
@@ -81,22 +90,22 @@ class ViewHelper(Generic[ModelViewT, ModelViewParentT]):
         self.owner.show_goto_page = True
 
     def can_create(self, request: Request) -> bool:
-        return getattr(self.owner, '_can_create', True)
+        return getattr(self.owner, '_can_create', ViewHelper.DEFAULT_CAN_CREATE)
 
     def can_delete(self, request: Request) -> bool:
-        return getattr(self.owner, '_can_delete', False)
+        return getattr(self.owner, '_can_delete', ViewHelper.DEFAULT_CAN_DELETE)
 
     def can_edit(self, request: Request) -> bool:
-        return getattr(self.owner, '_can_edit', True)
+        return getattr(self.owner, '_can_edit', ViewHelper.DEFAULT_CAN_EDIT)
 
     def can_export(self, request: Request) -> bool:
-        return getattr(self.owner, '_can_export', True)
+        return getattr(self.owner, '_can_export', ViewHelper.DEFAULT_CAN_EXPORT)
 
     def can_import(self, request: Request) -> bool:
-        return getattr(self.owner, '_can_import', False)
+        return getattr(self.owner, '_can_import', ViewHelper.DEFAULT_CAN_IMPORT)
 
     def can_view_detail(self, request: Request) -> bool:
-        return getattr(self.owner, '_can_view_detail', True)
+        return getattr(self.owner, '_can_view_detail', ViewHelper.DEFAULT_CAN_VIEW_DETAIL)
 
     async def create(self, request: Request, data: dict[str, Any]) -> Any:
         try:
@@ -140,16 +149,22 @@ class ViewHelper(Generic[ModelViewT, ModelViewParentT]):
         await self.super_owner.validate(request, data)
 
     def _edit_validation_model(self) -> type[SQLModel] | None:
-        return getattr(self.owner, '_edit_validation_model', None)
+        return getattr(self.owner, '_edit_validation_model', ViewHelper.DEFAULT_EDIT_VALIDATION_MODEL)
 
-    def _non_editable_fields(self):
-        return getattr(self.owner, '_non_editable_fields', [])
+    def _non_editable_fields(self) -> Sequence[str]:
+        return getattr(self.owner, '_non_editable_fields', ViewHelper.DEFAULT_NON_EDITABLE_FIELDS)
 
 
 class View(ModelView):
     helper: ViewHelper[ModelView, SQLAModelView]
-    _edit_validation_model: type[SQLModel] | None = None
-    _non_editable_fields: Sequence[str] = []
+    _can_create: bool = ViewHelper.DEFAULT_CAN_CREATE
+    _can_delete: bool = ViewHelper.DEFAULT_CAN_DELETE
+    _can_edit: bool = ViewHelper.DEFAULT_CAN_EDIT
+    _can_export: bool = ViewHelper.DEFAULT_CAN_EXPORT
+    _can_import: bool = ViewHelper.DEFAULT_CAN_IMPORT
+    _can_view_details: bool = ViewHelper.DEFAULT_CAN_VIEW_DETAIL
+    _edit_validation_model: type[SQLModel] | None = ViewHelper.DEFAULT_EDIT_VALIDATION_MODEL
+    _non_editable_fields: Sequence[str] = ViewHelper.DEFAULT_NON_EDITABLE_FIELDS
 
     def __init__(self, model: type[SQLModel]) -> None:
         super().__init__(model)
@@ -188,8 +203,14 @@ class View(ModelView):
 
 class InlineView(InlineModelView):
     helper: ViewHelper[InlineModelView, SQLAInlineModelView]
-    _edit_validation_model: type[SQLModel] | None = None
-    _non_editable_fields: Sequence[str] = []
+    _can_create: bool = ViewHelper.DEFAULT_CAN_CREATE
+    _can_delete: bool = ViewHelper.DEFAULT_CAN_DELETE
+    _can_edit: bool = ViewHelper.DEFAULT_CAN_EDIT
+    _can_export: bool = ViewHelper.DEFAULT_CAN_EXPORT
+    _can_import: bool = ViewHelper.DEFAULT_CAN_IMPORT
+    _can_view_details: bool = ViewHelper.DEFAULT_CAN_VIEW_DETAIL
+    _edit_validation_model: type[SQLModel] | None = ViewHelper.DEFAULT_EDIT_VALIDATION_MODEL
+    _non_editable_fields: Sequence[str] = ViewHelper.DEFAULT_NON_EDITABLE_FIELDS
 
     def __init__(self, parent_view: BaseModelView | None = None) -> None:
         super().__init__(parent_view=parent_view)
