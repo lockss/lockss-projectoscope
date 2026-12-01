@@ -80,7 +80,6 @@ class BucketAccessKeyLinkInlineView(InlineView):
         bucket: Bucket = await self.parent_view.find_by_pk(request, link.bucket_id.hex) # FIXME UUID inconsistencies
         read: bool = data.get('read', False)
         write: bool = data.get('write', False)
-        print(f'{"#" * 500} {read=} {write=}')
         with self.parent_view.api_client_context as api_client:
             # FIXME requires try/except
             permission_api: PermissionApi = PermissionApi(api_client)

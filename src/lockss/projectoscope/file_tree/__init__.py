@@ -47,7 +47,7 @@ class FileTreeManager(Component[FileTreeManagerSettings]):
         app.admin.add_view(DropDown(self.component_settings.title,
                                     [
                                         FileTreeAreaView(self.component_settings),
-                                        FileTreeView(),
+                                        FileTreeView(self.component_settings),
                                     ],
                                     icon='fa-solid fa-folder-closed'))
 

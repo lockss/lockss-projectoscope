@@ -28,19 +28,22 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy.exc import IntegrityError as SQLAIntegrityError
 from starlette.requests import Request
 from starlette_admin import BooleanField, HasOne, StringField, UUIDField, flash
 from starlette_admin.exceptions import FormValidationError
 
+from ...config import FileTreeManagerSettings
 from ...hq.models.users import user_
-from ...starlette_admin.view import View, IntegrityError
+from ...starlette_admin.view import IntegrityError
+from ..models.file_tree_areas import FileTreeArea
 from ..models.file_trees import FileTree, FileTreeEdit
+from . import FileTreeManagerView
 
 
-class FileTreeView(View):
+class FileTreeView(FileTreeManagerView):
     _edit_validation_model = FileTreeEdit
     icon = 'fa-solid fa-folder-open'
 
@@ -51,20 +54,35 @@ class FileTreeView(View):
         BooleanField('active', label=FileTree.model_fields['active'].title),
     ]
 
+    exclude_fields_from_create = ['active']
     _non_editable_fields = ['file_tree_area', 'name']
     exclude_fields_from_list = ['id']
 
     fields_default_sort = ['file_tree_area', 'name']
     searchable_fields = ['id', 'file_tree_area', 'name']
 
-    def __init__(self) -> None:
-        super().__init__(FileTree)
+    def __init__(self, file_tree_manager_settings: FileTreeManagerSettings) -> None:
+        super().__init__(file_tree_manager_settings, FileTree)
 
     async def before_create(self, request: Request, data: dict[str, Any], obj: Any) -> None:
-        # data['file_tree_area'] and obj.file_tree_area_id are initialized
         await super().before_create(request, data, obj)
-        if not data['file_tree_area'].active:
-            raise  FormValidationError({'file_tree_area': 'File tree area is not active'})
+        # data['file_tree'] and obj.file_tree_area_id are initialized (but obj.file_tree_area is None)
+        file_tree: FileTree = cast(FileTree, obj)
+        file_tree_area: FileTreeArea = data['file_tree_area']
+        if not file_tree_area.active:
+            raise FormValidationError({'file_tree_area': 'File tree area must be active'})
+        try:
+            _ = self._validate_path(FileTree._make_path(file_tree_area.path, data['name']), file_tree.active)
+        except ValueError as ve:
+            raise FormValidationError({'name': str(ve)})
+
+    async def before_edit(self, request: Request, data: dict[str, Any], obj: Any) -> None:
+        await super().before_edit(request, data, obj)
+        file_tree: FileTree = cast(FileTree, obj)
+        try:
+            _ = self._validate_path(file_tree.path(), data.get('active', file_tree.active))
+        except ValueError as ve:
+            raise FormValidationError({'name': str(ve)})
 
     async def create(self, request: Request, data: dict[str, Any]) -> Any:
         try:

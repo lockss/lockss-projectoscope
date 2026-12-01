@@ -29,10 +29,8 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 from pathlib import Path
-from typing import Any, Self
 from uuid import UUID, uuid4
 
-from pydantic import model_validator, ModelWrapValidatorHandler
 from sqlmodel import Field, Relationship, SQLModel, UniqueConstraint
 from starlette.requests import Request
 
@@ -41,7 +39,7 @@ from .file_tree_areas import FileTreeArea
 
 
 class FileTreeEdit(SQLModel):
-    active: bool = Field(title='Active', description='Whether this file tree is individually active within its file tree area')
+    active: bool = Field(default=True, title='Active', description='Whether this file tree is individually active within its file tree area')
 
 
 class FileTree(FileTreeEdit, table=True):
@@ -57,19 +55,11 @@ class FileTree(FileTreeEdit, table=True):
     file_tree_area: FileTreeArea = Relationship(back_populates='file_trees')
 
     def path(self) -> Path:
-        return self.file_tree_area.path.joinpath(self.name)
+        return FileTree._make_path(self.file_tree_area.path, self.name)
 
     def __admin_repr__(self, request: Request) -> str:
         return f'{self.path()!s}'
 
-    # @model_validator(mode='wrap')
-    # @classmethod
-    # def _validate_path_if_active(cls, data: Any, handler: ModelWrapValidatorHandler[Self]) -> Self:
-    #     mi: Self = handler(data)
-    #     if mi.active:
-    #         path: Path = mi.file_tree_area.path.joinpath(mi.name)
-    #         if not path.exists():
-    #             raise make_field_error(cls, mi, ('path', 'value_error', 'Active path must exist', None))
-    #         if not path.is_dir():
-    #             raise make_field_error(cls, mi, ('path', 'value_error', 'Active path must be a directory', None))
-    #     return mi
+    @classmethod
+    def _make_path(cls, file_tree_area_path: Path, file_tree_name: str) -> Path:
+        return file_tree_area_path.joinpath(file_tree_name)

@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
 
 class FileTreeAreaEdit(SQLModel):
-    active: bool = Field(title='Active', description='Whether this file tree area is active')
+    active: bool = Field(default=True, title='Active', description='Whether this file tree area is active')
 
 
 class FileTreeArea(FileTreeAreaEdit, table=True):
@@ -58,20 +58,20 @@ class FileTreeArea(FileTreeAreaEdit, table=True):
     def __admin_repr__(self, request: Request) -> str:
         return f'{self.path!s}'
 
-    @field_validator('path', mode='after')
-    @classmethod
-    def _validate_path_is_absolute(cls, value: Path) -> Path:
-        if not value.is_absolute():
-            raise ValueError('Path must be absolute')
-        return value
-
-    @model_validator(mode='wrap')
-    @classmethod
-    def _validate_path_if_active(cls, data: Any, handler: ModelWrapValidatorHandler[Self]) -> Self:
-        mi: Self = handler(data)
-        if mi.active:
-            if not mi.path.exists():
-                raise make_field_error(cls, mi, ('path', 'value_error', 'Active path must exist', None))
-            if not mi.path.is_dir():
-                raise make_field_error(cls, mi, ('path', 'value_error', 'Active path must be a directory', None))
-        return mi
+    # @field_validator('path', mode='after')
+    # @classmethod
+    # def _validate_path_is_absolute(cls, value: Path) -> Path:
+    #     if not value.is_absolute():
+    #         raise ValueError('Path must be absolute')
+    #     return value
+    #
+    # @model_validator(mode='wrap')
+    # @classmethod
+    # def _validate_path_if_active(cls, data: Any, handler: ModelWrapValidatorHandler[Self]) -> Self:
+    #     mi: Self = handler(data)
+    #     if mi.active:
+    #         if not mi.path.exists():
+    #             raise make_field_error(cls, mi, ('path', 'value_error', 'Active path must exist', None))
+    #         if not mi.path.is_dir():
+    #             raise make_field_error(cls, mi, ('path', 'value_error', 'Active path must be a directory', None))
+    #     return mi

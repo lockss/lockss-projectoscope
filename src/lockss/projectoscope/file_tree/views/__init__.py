@@ -45,5 +45,24 @@ class FileTreeManagerView(View):
         super().__init__(model)
         self.file_tree_manager_settings = file_tree_manager_settings
 
-    def is_valid_descendant(self, path: Path) -> bool:
-        return any(path.is_relative_to(prefix) for prefix in self.file_tree_manager_settings.file_tree_area_prefixes)
+    def _validate_path(self, p: Path, active: bool) -> Path:
+        if not p.is_absolute():
+            raise ValueError('Path must be absolute')
+        if active:
+            try:
+                p = p.resolve(strict=True)
+            except RuntimeError as rte:  # FIXME Python 3.12 and earlier only (Python 3.13 and later raises OSError)
+                raise ValueError(f'Invalid path; possible symbolic link loop (actual: {rte!s})')
+            except FileNotFoundError: # FIXME Python 3.12 and earlier only (Python 3.13 and later raises OSError)
+                raise ValueError('Active path must exist')
+            except OSError as ose: # Python 3.13 and later raises OSError for both non-existence and symlink loop
+                if p.exists():
+                    raise ValueError(f'Invalid path; possible symbolic link loop (actual: {ose!s})')
+                else:
+                    raise ValueError(f'Invalid path; possible symbolic link loop (actual: {ose!s})')
+            if not p.is_dir():
+                raise ValueError('Active path must be a directory')
+            if not any(p.is_relative_to(prefix) for prefix in self.file_tree_manager_settings.file_tree_area_prefixes):
+                raise ValueError('Active path must be a descendant of a configured storage area')
+        return p
+

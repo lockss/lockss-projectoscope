@@ -55,7 +55,7 @@ class FileTreeAreaView(FileTreeManagerView):
         HasMany('file_trees', key='file-tree')
     ]
 
-    exclude_fields_from_create = ['file_trees']
+    exclude_fields_from_create = ['active', 'file_trees']
     _non_editable_fields = ['path', 'file_trees']
     exclude_fields_from_list = ['id', 'file_trees']
 
@@ -66,10 +66,25 @@ class FileTreeAreaView(FileTreeManagerView):
         super().__init__(file_tree_manager_settings, FileTreeArea)
 
     async def before_create(self, request: Request, data: dict[str, Any], obj: Any) -> None:
+        await super().before_create(request, data, obj)
         # Both data['path'] and obj.path seem to be str, not Path, despite PathType
-        print(f'{"#"*500} {data=} {obj=} {type(data["path"])=} {type(obj.path)=}') ### FIXME
-        if not self.is_valid_descendant(path(data['path'])):
-            raise FormValidationError({'path': 'Invalid file tree area path'})
+        file_tree_area: FileTreeArea = cast(FileTreeArea, obj)
+        p = path(data['path'])
+        try:
+            p = self._validate_path(p, file_tree_area.active)
+        except ValueError as ve:
+            raise FormValidationError({'path': str(ve)})
+        # Use the canonicalized path
+        data['path'] = str(p)
+        file_tree_area.path = p
+
+    async def before_edit(self, request: Request, data: dict[str, Any], obj: Any) -> None:
+        await super().before_edit(request, data, obj)
+        file_tree_area: FileTreeArea = cast(FileTreeArea, obj)
+        try:
+            _ = self._validate_path(file_tree_area.path, data.get('active', file_tree_area.active))
+        except ValueError as ve:
+            raise FormValidationError({'path': str(ve)})
 
     async def create(self, request: Request, data: dict[str, Any]) -> Any:
         try:
@@ -77,7 +92,7 @@ class FileTreeAreaView(FileTreeManagerView):
         except IntegrityError as ie:
             match [*ie.fields]:
                 case ['path']:
-                    raise FormValidationError({'path': 'Path already in use'})
+                    raise FormValidationError({'path': 'Path is already in use'})
                 case _:
                     raise # Unexpected
         except SQLAIntegrityError as sqlaie:
