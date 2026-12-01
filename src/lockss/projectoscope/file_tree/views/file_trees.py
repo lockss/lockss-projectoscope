@@ -58,7 +58,10 @@ class FileTreeView(FileTreeManagerView):
     _non_editable_fields = ['file_tree_area', 'name']
     exclude_fields_from_list = ['id']
 
+    sortable_fields = ['file_tree_area', 'name', 'active']
+    sortable_field_mapping = { 'file_tree_area': FileTreeArea.path }
     fields_default_sort = ['file_tree_area', 'name']
+
     searchable_fields = ['id', 'file_tree_area', 'name']
 
     def __init__(self, file_tree_manager_settings: FileTreeManagerSettings) -> None:
