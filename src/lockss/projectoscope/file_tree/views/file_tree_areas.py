@@ -69,22 +69,14 @@ class FileTreeAreaView(FileTreeManagerView):
         await super().before_create(request, data, obj)
         # Both data['path'] and obj.path seem to be str, not Path, despite PathType
         file_tree_area: FileTreeArea = cast(FileTreeArea, obj)
-        p = path(data['path'])
-        try:
-            p = self._validate_path(p, file_tree_area.active)
-        except ValueError as ve:
-            raise FormValidationError({'path': str(ve)})
-        # Use the canonicalized path
-        data['path'] = str(p)
-        file_tree_area.path = p
+        canonical_path: Path = self._before_create_or_edit(file_tree_area.active, path(data['path']))
+        data['path'] = str(canonical_path)
+        file_tree_area.path = canonical_path
 
     async def before_edit(self, request: Request, data: dict[str, Any], obj: Any) -> None:
         await super().before_edit(request, data, obj)
         file_tree_area: FileTreeArea = cast(FileTreeArea, obj)
-        try:
-            _ = self._validate_path(file_tree_area.path, data.get('active', file_tree_area.active))
-        except ValueError as ve:
-            raise FormValidationError({'path': str(ve)})
+        _ = self._before_create_or_edit(data.get('active', file_tree_area.active), file_tree_area.path)
 
     async def create(self, request: Request, data: dict[str, Any]) -> Any:
         try:
@@ -101,3 +93,9 @@ class FileTreeAreaView(FileTreeManagerView):
 
     def is_accessible(self, request: Request) -> bool:
         return (u := user_(request)).active and u.admin
+
+    def _before_create_or_edit(self, file_tree_area_active: bool, file_tree_area_path: Path) -> Path:
+        try:
+            return self._validate_path(file_tree_area_path, file_tree_area_active)
+        except ValueError as ve:
+            raise FormValidationError({'path': str(ve)})
