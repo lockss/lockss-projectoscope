@@ -40,30 +40,34 @@ maintainers = [
     { name = "Thib Guicherd-Callin", email = "thib@cs.stanford.edu" },
 ]
 dependencies = [
-    "alembic (>=1.20.0,<1.21.0)", # not yet in use
+    "alembic (>=1.20.0,<1.21.0)",
     "annotated-types (>=0.8.0,<0.9.0)",
-    "bcrypt (>=5.0.0,<5.1.0)",
+    "bcrypt (>=5.1.0,<5.2.0)",
     "boltons (>=26.2.0,<26.3.0)",
     "click-extra (>=9.5.0,<9.6.0)",
     "doit (>=0.37.0,<0.38.0)",
     "fastapi[standard] (>=0.165.0,<0.166.0)",
+    "fsspec (>=2026.9.0,<2027.0.0)", # See also the 's3' extra
     "lockss-pybasic (==0.3.0.dev25)",
     "pydantic (>=2.14.0,<2.15.0)",
     "pydantic_core (>=2.50.0,<2.51.0)",
     "pydantic-settings (>=2.16.0,<2.17.0)",
     "python-dotenv (>=1.2.0,<1.3.0)",
     "pyyaml (>=6.0.3,<6.1.0)",
-    "sqlalchemy (>=2.1.0,<2.2.0)",
+    "sqlalchemy (>=2.1.0,<2.2.0)",  # See also the 'sqlite' extra
     "sqlmodel (>=0.0.50,<0.0.51)",
     "starlette (>=1.10.0,<1.11.0)",
     "starlette-admin (>=1.0.0,<1.1.0)",
-    "uvicorn (>=0.54.0,<0.55.0)",
+    "uvicorn (>=0.55.0,<0.56.0)",
 ]
 
 [project.optional-dependencies]
 garage = [
     # The latest and labeled as corresponding to Garage 2.3.0, but itself versioned 2.1.0.1
     "garage-admin-sdk @ git+https://git.deuxfleurs.fr/garage-sdk/garage-admin-sdk-python.git@709b9c1317e68b9f4ea5025ef8fa9df0d2ce899c",
+]
+s3 = [
+    "fsspec[s3] (>=2026.9.0,<2027.0.0)",
 ]
 sqlite = [
     "aiosqlite (>=0.22.0,<0.23.0)",
