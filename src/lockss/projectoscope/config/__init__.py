@@ -58,6 +58,7 @@ ComponentType: TypeAlias = Literal[
     'hq',
     'file-tree',
     'garage',
+    'intake',
     'profile',
 ]
 
@@ -94,6 +95,14 @@ class GarageManagerSettings(BaseComponentSettings):
     admin_token: SecretStr = Field(title='Admin Token')
 
 
+class IntakeManagerSettings(BaseComponentSettings):
+    TYPE: ClassVar[Literal['intake']] = 'intake'
+    DEFAULT_TITLE: ClassVar[str] = 'Intake Manager'
+
+    type: Literal['intake'] = TYPE
+    title: str = DEFAULT_TITLE
+
+
 class ProfileSettings(BaseComponentSettings):
     TYPE: ClassVar[Literal['profile']] = 'profile'
 
@@ -106,6 +115,7 @@ ComponentSettings: TypeAlias = Annotated[
         HqSettings,
         FileTreeManagerSettings,
         GarageManagerSettings,
+        IntakeManagerSettings,
         ProfileSettings,
     ],
     Field(discriminator='type')

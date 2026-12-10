@@ -31,3 +31,4 @@
 from ..hq.models import *
 from ..file_tree.models import *
 from ..garage.models import *
+from ..intake.models import *

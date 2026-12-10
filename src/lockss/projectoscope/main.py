@@ -44,10 +44,11 @@ import uvicorn
 import yaml
 
 from .component import Component
-from .config import FileTreeManagerSettings, GarageManagerSettings, HqSettings, ProfileSettings, ProjectoscopeSettings, component_sort_key
+from .config import FileTreeManagerSettings, GarageManagerSettings, HqSettings, IntakeManagerSettings, ProfileSettings, ProjectoscopeSettings, component_sort_key
 from .db import vet_database_url
 from .file_tree import FileTreeManager
 from .hq import HqComponent
+from .intake import IntakeManager
 from .optional import ensure_garage
 from .profile import ProfileComponent
 from .sqlmodel.asyncio import AsyncSessionMaker, make_async_engine, make_async_session_maker
@@ -105,6 +106,8 @@ class Projectoscope:
                     ensure_garage()
                     from .garage import GarageManager
                     GarageManager(self.settings.overseer, cast(GarageManagerSettings, settings)).set_up(self)
+                case IntakeManagerSettings.TYPE:
+                    IntakeManager(self.settings.overseer, cast(IntakeManagerSettings, settings)).set_up(self)
                 case _:
                     raise InternalError from ValueError(typ)
         if self.settings.is_hq():
