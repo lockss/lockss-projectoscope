@@ -35,7 +35,7 @@ from boltons.strutils import unit_len
 from starlette.requests import Request
 from starlette_admin import ActionSelection, BaseField, BooleanField, ComputedField, EmailField, HasOne, RequestAction, StringField, UUIDField, action, flash
 
-from ...starlette_admin.view import View, COMPUTED_FIELD_ACTIONS, NON_COMPUTED_FIELD_ACTIONS
+from ...starlette_admin.views import View, COMPUTED_FIELD_ACTIONS, NON_COMPUTED_FIELD_ACTIONS
 from ..models.users import User, user_, BCRYPT_HASH_LENGTH
 
 

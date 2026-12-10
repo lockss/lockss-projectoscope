@@ -35,7 +35,7 @@ from garage_admin_sdk import ApiBucketKeyPerm, BucketKeyPermChangeRequest, GetBu
 from starlette.requests import Request
 from starlette_admin import BooleanField, RelationField
 
-from ...starlette_admin.view import InlineView
+from ...starlette_admin.views import InlineView
 from ..models.bucket_access_key_links import BucketAccessKeyLink
 from ..models.buckets import Bucket
 

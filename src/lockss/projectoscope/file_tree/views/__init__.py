@@ -33,7 +33,7 @@ from pathlib import Path
 from sqlmodel import SQLModel
 
 from ...config import FileTreeManagerSettings
-from ...starlette_admin.view import View
+from ...starlette_admin.views import View
 
 
 class FileTreeManagerView(View):

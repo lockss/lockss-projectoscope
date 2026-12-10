@@ -31,7 +31,7 @@
 from starlette.requests import Request
 from starlette_admin import HasMany, StringField, UUIDField
 
-from ...starlette_admin.view import View
+from ...starlette_admin.views import View
 from ..models.initiatives import Initiative
 from ..models.users import user_
 

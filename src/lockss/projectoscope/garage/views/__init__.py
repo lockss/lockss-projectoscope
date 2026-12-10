@@ -31,7 +31,7 @@
 from garage_admin_sdk import ApiClient, Configuration
 
 from ...config import GarageManagerSettings
-from ...starlette_admin.view import View
+from ...starlette_admin.views import View
 
 
 class GarageManagerView(View):

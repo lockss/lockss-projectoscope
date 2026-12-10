@@ -39,7 +39,7 @@ from starlette_admin.exceptions import FormValidationError
 
 from ...config import FileTreeManagerSettings
 from ...hq.models.users import user_
-from ...starlette_admin.view import IntegrityError
+from ...starlette_admin.views import IntegrityError
 from ..models.file_tree_areas import FileTreeArea, FileTreeAreaEdit
 from . import FileTreeManagerView
 

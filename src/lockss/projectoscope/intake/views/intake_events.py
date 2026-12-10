@@ -31,7 +31,7 @@ from starlette.requests import Request
 from starlette_admin import DateTimeField, StringField, UUIDField
 
 from ...hq.models.users import user_
-from ...starlette_admin.view import View
+from ...starlette_admin.views import View
 from ..models.intake_events import IntakeEvent
 
 
