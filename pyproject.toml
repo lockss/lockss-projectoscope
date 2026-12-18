@@ -59,7 +59,7 @@ dependencies = [
     "shortuuid (>=1.0.13,<1.1.0)",
     "sqlalchemy (>=2.1.0,<2.2.0)",  # See also the 'sqlite' extra
     "sqlmodel (>=0.0.51,<0.0.52)",
-    "starlette (>=1.10.0,<1.11.0)",
+    "starlette (>=1.11.0,<1.12.0)",
     "starlette-admin (>=1.0.0,<1.1.0)",
     "uvicorn (>=0.58.0,<0.59.0)",
 ]
